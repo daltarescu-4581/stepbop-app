@@ -162,6 +162,7 @@ struct SettingsView: View {
             }
             .scrollContentBackground(.hidden)
             .font(BrandFont.body(17))
+            .tint(palette.primary)
         }
         .manageSubscriptionsSheet(isPresented: $showManage)
         .confirmationDialog(Copy.Settings.signOutNote, isPresented: $confirmSignOut, titleVisibility: .visible) {
