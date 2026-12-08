@@ -8,7 +8,7 @@ final class HearItUITests: XCTestCase {
 
     func testTappingTheReminderPlaysTheSongWithinASecond() {
         let app = XCUIApplication()
-        app.launchArguments += ["-StepbopScreen", "landing"]
+        app.launchArguments += ["-StepbopReset", "YES", "-StepbopScreen", "landing"]
         app.launch()
 
         let card = app.buttons["landing.reminderCard"]
@@ -31,7 +31,7 @@ final class HearItUITests: XCTestCase {
 
     func testWhenTheSongEndsTheStepIsDone() {
         let app = XCUIApplication()
-        app.launchArguments += ["-StepbopScreen", "player", "-StepbopSeek", "82"]
+        app.launchArguments += ["-StepbopReset", "YES", "-StepbopScreen", "player", "-StepbopSeek", "82"]
         app.launch()
 
         let endCard = app.staticTexts["player.endCard"]
@@ -42,6 +42,7 @@ final class HearItUITests: XCTestCase {
 
     func testColdLaunchShowsTheLandingWithoutAnyForm() {
         let app = XCUIApplication()
+        app.launchArguments += ["-StepbopReset", "YES"]
         app.launch()
         XCTAssertTrue(app.buttons["landing.reminderCard"].waitForExistence(timeout: 3))
         XCTAssertEqual(app.textFields.count, 0)

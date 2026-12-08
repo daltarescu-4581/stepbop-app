@@ -33,6 +33,7 @@ targets:
         excludes:
           - "Config/Secrets.example.plist"
           - "Config/Secrets.plist"
+          - "Config/Stepbop.storekit"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ai.zoraneon.humtime
@@ -62,6 +63,8 @@ targets:
     platform: iOS
     sources:
       - path: StepbopTests
+      - path: Stepbop/Config/Stepbop.storekit
+        buildPhase: resources
     dependencies:
       - target: Stepbop
       - package: StepbopCore
@@ -99,5 +102,6 @@ schemes:
         - package: StepbopCore/StepbopCoreTests
     run:
       config: Debug
+      storeKitConfiguration: Stepbop/Config/Stepbop.storekit
     archive:
       config: Release

@@ -1,0 +1,122 @@
+{
+  "identifier" : "A8F3C21D",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "B6E14A90",
+      "localizations" : [],
+      "name" : "stepbop",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "7.99",
+          "familyShareable" : true,
+          "groupNumber" : 2,
+          "internalID" : "C2D80B31",
+          "introductoryOffer" : {
+            "internalID" : "C2D80B32",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
+          "localizations" : [
+            {
+              "description" : "A Stepbop subscription billed every month after a 7-day free trial.",
+              "displayName" : "Stepbop Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "stepbop_family_monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Stepbop Monthly",
+          "subscriptionGroupID" : "B6E14A90",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "49.99",
+          "familyShareable" : true,
+          "groupNumber" : 1,
+          "internalID" : "D4E91C43",
+          "introductoryOffer" : {
+            "internalID" : "D4E91C44",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
+          "localizations" : [
+            {
+              "description" : "A Stepbop subscription billed every year after a 7-day free trial.",
+              "displayName" : "Stepbop Annual",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "stepbop_family_annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Stepbop Annual",
+          "subscriptionGroupID" : "B6E14A90",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

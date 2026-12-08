@@ -12,3 +12,12 @@ else
   rm -f "$DEST"
   echo "No Secrets.plist on this Mac: signed-out build only."
 fi
+
+# Debug builds only: the StoreKit configuration file, so developer screenshots launched outside Xcode can show
+# the configured display prices (labeled on screen). Never in Release.
+SK_DEST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Stepbop.storekit"
+if [ "${CONFIGURATION}" = "Debug" ]; then
+  cp "${SRCROOT}/Stepbop/Config/Stepbop.storekit" "$SK_DEST"
+else
+  rm -f "$SK_DEST"
+fi

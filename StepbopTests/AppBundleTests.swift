@@ -11,7 +11,8 @@ final class AppBundleTests: XCTestCase {
 
     func testBundledNameFreeSongsArePresent() throws {
         let expected: [String: ClosedRange<Double>] = [
-            "namefree-bath": 80...90, "namefree-bedtime": 78...90, "namefree-wake": 50...60, "namefree-hands": 50...65,
+            "namefree-bath": 80...90, "namefree-bedtime": 78...90, "namefree-wake": 50...60,
+            "namefree-teeth": 40...70, "namefree-dressed": 40...70, "namefree-shoes": 40...70,
         ]
         for (resource, range) in expected {
             let url = try XCTUnwrap(Bundle.main.url(forResource: resource, withExtension: "mp3"), resource)
@@ -21,8 +22,14 @@ final class AppBundleTests: XCTestCase {
     }
 
     func testReleaseShowsOnlyRoutinesWhoseSongShips() {
-        let visible = RoutineAvailability.visibleRoutines(isRelease: true) { Bundle.main.url(forResource: $0, withExtension: "mp3") != nil }
-        XCTAssertEqual(visible, [.bath, .bedtime, .wake, .hands])
+        let visible = RoutineAvailability.visibleRoutines(isRelease: true, flags: .shipping) { Bundle.main.url(forResource: $0, withExtension: "mp3") != nil }
+        XCTAssertEqual(visible, [.bath, .bedtime, .wake, .teeth, .dressed, .shoes])
+    }
+
+    func testHandsCandidateIsBundledButNotNamedAsAShippingSong() {
+        // The unapproved candidate is in the bundle (Debug flag can play it) but never under a name-free name.
+        XCTAssertNotNil(Bundle.main.url(forResource: FeatureFlags.handsCandidateResource, withExtension: "mp3"))
+        XCTAssertNil(Bundle.main.url(forResource: "namefree-hands", withExtension: "mp3"))
     }
 
     func testFontsAreBundledAndRegistered() {
@@ -66,9 +73,9 @@ final class AppBundleTests: XCTestCase {
     @MainActor
     func testUndeliveredSongPlaysSilentStubInDevelopment() {
         let player = SongPlayer()
-        XCTAssertTrue(player.play(.devSilentStub, routine: .teeth, title: "Brushing teeth"))
+        XCTAssertTrue(player.play(.devSilentStub, routine: .hands, title: "Washing hands"))
         XCTAssertEqual(player.duration, 20, accuracy: 0.5)
         player.stop()
-        XCTAssertFalse(player.play(.unavailable, routine: .teeth, title: "Brushing teeth"))
+        XCTAssertFalse(player.play(.unavailable, routine: .hands, title: "Washing hands"))
     }
 }

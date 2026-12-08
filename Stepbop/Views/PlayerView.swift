@@ -9,15 +9,22 @@ struct PlayerView: View {
     @Environment(\.palette) private var palette
     @Environment(\.stepbopReduceMotion) private var reduceMotion
 
-    var kind: SongKind = .nameFreeSignedOut
+    private var kind: SongKind { model.nowPlaying?.kind ?? .nameFreeSignedOut }
+    private var preparing: Bool { model.nowPlaying?.preparing == true }
+    private var routineKey: RoutineKey { model.nowPlaying?.key ?? player.routine }
 
     private var finished: Bool { player.state == .finished }
-    private var asleep: Bool { player.routine == .bedtime && palette.isNight }
+    private var asleep: Bool { routineKey == .bedtime && palette.isNight }
 
     var body: some View {
         let label = Copy.songLabel(for: kind)
         VStack(spacing: 0) {
             topBar
+            #if DEBUG
+            if model.account.simulated && model.family.isSignedIn {
+                DevBadge(text: "SIMULATED BACKEND · STAND-IN AUDIO").padding(.top, 4)
+            }
+            #endif
 
             // Hummi stays in the same place from the first beat to the end-card hop.
             hummi
@@ -31,11 +38,11 @@ struct PlayerView: View {
                 } else {
                     VStack(spacing: 0) {
                         VStack(spacing: 10) {
-                            Text(label.title)
+                            Text(preparing ? Copy.gettingReady : label.title)
                                 .font(BrandFont.display(28))
                                 .foregroundStyle(palette.ink)
                                 .multilineTextAlignment(.center)
-                            if let line = label.line {
+                            if !preparing, let line = label.line {
                                 Text(line)
                                     .font(BrandFont.body(16))
                                     .foregroundStyle(palette.inkSoft)
@@ -58,6 +65,8 @@ struct PlayerView: View {
                         playPauseButton
                             .padding(.top, 28)
                             .padding(.bottom, 8)
+                            .opacity(preparing ? 0.4 : 1)
+                            .disabled(preparing)
                     }
                     .transition(.opacity)
                 }
@@ -71,7 +80,7 @@ struct PlayerView: View {
 
     private var topBar: some View {
         ZStack {
-            Text(player.routine.label)
+            Text(routineKey.label)
                 .font(BrandFont.body(17, weight: .semibold))
                 .foregroundStyle(palette.ink)
             HStack {
@@ -131,10 +140,30 @@ struct PlayerView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("player.endCard")
                 .accessibilityLabel(Copy.songEndsStepDone)
-            Spacer(minLength: 16)
-            Button(Copy.setUpRoutine) { model.startSetup() }
-                .buttonStyle(PrimaryButtonStyle())
-            Button(Copy.playOnceMore) { player.resume() }
+            if let id = model.lastEarnedSticker, let r = model.family.routine(id) {
+                HStack(spacing: 10) {
+                    Image("Sticker-\(r.key.artKey)")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 40, height: 40)
+                        .accessibilityHidden(true)
+                    Text(Copy.Today.stickerEarned)
+                        .font(BrandFont.body(15, weight: .medium))
+                        .foregroundStyle(palette.inkSoft)
+                }
+                .transition(.opacity)
+            }
+            Spacer(minLength: 12)
+            if model.family.kids.isEmpty {
+                Button(Copy.setUpRoutine) { model.startSetup() }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("player.setup")
+            } else {
+                Button(Copy.Today.backToToday) { model.closePlayer() }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("player.backToToday")
+            }
+            Button(Copy.playOnceMore) { model.playOnceMore() }
                 .buttonStyle(QuietButtonStyle())
         }
     }

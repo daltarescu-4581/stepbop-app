@@ -15,16 +15,39 @@ final class RoutineTests: XCTestCase {
         XCTAssertEqual(RoutineKey.bath.defaultTime, "18:30")
         XCTAssertEqual(RoutineKey.bedtime.defaultTime, "19:30")
         XCTAssertEqual(RoutineKey.wake.defaultTime, "07:00")
+        // Dave's defaults, Dec 8.
+        XCTAssertEqual(RoutineKey.hands.defaultTime, "17:30")
+        XCTAssertEqual(RoutineKey.teeth.defaultTime, "19:15")
+        XCTAssertEqual(RoutineKey.dressed.defaultTime, "07:30")
+        XCTAssertEqual(RoutineKey.shoes.defaultTime, "08:00")
     }
 
-    func testReleaseHidesRoutinesWithoutTheirSong() {
-        let present: Set<String> = ["namefree-bath", "namefree-bedtime", "namefree-wake", "namefree-hands"]
-        let release = RoutineAvailability.visibleRoutines(isRelease: true) { present.contains($0) }
-        XCTAssertEqual(release, [.bath, .bedtime, .wake, .hands])
-        let dev = RoutineAvailability.visibleRoutines(isRelease: false) { present.contains($0) }
-        XCTAssertEqual(dev, RoutineKey.launchSet)
-        let missingBath = RoutineAvailability.visibleRoutines(isRelease: true) { $0 != "namefree-bath" && present.contains($0) }
+    static let shipped: Set<String> = [
+        "namefree-bath", "namefree-bedtime", "namefree-wake", "namefree-teeth", "namefree-dressed", "namefree-shoes",
+        FeatureFlags.handsCandidateResource,
+    ]
+
+    func testHandsCandidateIsHiddenWhileTheFlagIsOff() {
+        XCTAssertFalse(FeatureFlags.shipping.handsCandidateSong, "the hands candidate must not ship until Dave approves it")
+        let visible = RoutineAvailability.visibleRoutines(isRelease: true, flags: .shipping) { Self.shipped.contains($0) }
+        XCTAssertEqual(visible, [.bath, .bedtime, .wake, .teeth, .dressed, .shoes])
+        XCTAssertNil(RoutineKey.hands.bundledNameFreeResource(flags: .shipping))
+        var on = FeatureFlags.shipping
+        on.handsCandidateSong = true
+        XCTAssertEqual(RoutineKey.hands.bundledNameFreeResource(flags: on), FeatureFlags.handsCandidateResource)
+        XCTAssertEqual(RoutineAvailability.visibleRoutines(isRelease: true, flags: on) { Self.shipped.contains($0) }, RoutineKey.launchSet)
+    }
+
+    func testRoutinesWithoutTheirSongAreHidden() {
+        let missingBath = RoutineAvailability.visibleRoutines(isRelease: true, flags: .shipping) { $0 != "namefree-bath" && Self.shipped.contains($0) }
         XCTAssertFalse(missingBath.contains(.bath))
+        XCTAssertFalse(RoutineAvailability.visibleRoutines(isRelease: false, flags: .shipping) { _ in true }.contains(.cleanup))
+    }
+
+    func testReminderNounsForTheNewRoutines() {
+        XCTAssertEqual(ReminderCopy.title(name: "Theo", routine: .dressed), "Time for Theo's clothes")
+        XCTAssertEqual(ReminderCopy.title(name: "Theo", routine: .shoes), "Time for Theo's shoes")
+        XCTAssertEqual(ReminderCopy.title(name: "Theo", routine: .teeth), "Time for Theo's teeth")
     }
 }
 
@@ -136,8 +159,16 @@ final class AudioPickerTests: XCTestCase {
     }
 
     func testMissingSongIsStubInDevAndUnavailableInRelease() {
-        XCTAssertEqual(AudioPicker.pick(routine: .teeth, generated: nil, cachedNameSongFile: nil, isRelease: false), .devSilentStub)
-        XCTAssertEqual(AudioPicker.pick(routine: .teeth, generated: nil, cachedNameSongFile: nil, isRelease: true), .unavailable)
+        // Hands has no approved song: its candidate is behind a flag that is off.
+        XCTAssertEqual(AudioPicker.pick(routine: .hands, generated: nil, cachedNameSongFile: nil, isRelease: false), .devSilentStub)
+        XCTAssertEqual(AudioPicker.pick(routine: .hands, generated: nil, cachedNameSongFile: nil, isRelease: true), .unavailable)
+        XCTAssertEqual(AudioPicker.pick(routine: .cleanup, generated: nil, cachedNameSongFile: nil, isRelease: true), .unavailable)
+    }
+
+    func testDeliveredNameFreeSongs() {
+        for key in [RoutineKey.teeth, .dressed, .shoes] {
+            XCTAssertEqual(AudioPicker.pick(routine: key, generated: nil, cachedNameSongFile: nil, isRelease: true), .bundledNameFree("namefree-\(key.rawValue)"))
+        }
     }
 
     func testAudioEndpointOnlyForCatalogOrCached() {
