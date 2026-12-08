@@ -103,20 +103,29 @@ final class AppModel: ObservableObject {
     }
 
     private func startUp() async {
-        await reminders.refreshStatus()
+        // Reminder status and scheduling run on their own. iOS can be slow to answer
+        // notificationSettings() (seen on a fresh simulator: it never answered), and a reminder tap
+        // waits for start-up, so nothing here may wait on the notification center.
+        Task {
+            await reminders.refreshStatus()
+            await syncReminders()
+        }
         if family.isSignedIn, account.isAvailable {
             account.connect()
+            // Entitlement first (RevenueCat answers from its cache offline), so a tap on a paid routine
+            // doesn't hit the paywall. The consent retry is network-only and never holds up a tap.
             await purchases.signedIn(userId: family.userId ?? "")
-            await uploadConsent()
-        } else if purchases.mode == .storeKit {
-            await purchases.refresh()
+            Task { await uploadConsent() }
+        } else if purchases.mode == .storeKit, !launch.paid {
+            // Never hold up start-up (or a reminder tap waiting on it) on StoreKit: on a device or
+            // simulator without a StoreKit configuration, currentEntitlements can take a long time.
+            Task { await purchases.refresh() }
         } else if family.purchasesTouched {
             await purchases.resumeIfTouched()
         }
         #if DEBUG
         if launch.paid { purchases.debugSetPaid(true) }
         #endif
-        await syncReminders()
         if launch.screen == .player { hearIt(startAt: launch.seek ?? 0) }
         if let routine = launch.startRoutine, let r = family.routines.first(where: { $0.key == routine }) {
             await start(routineId: r.id, startAt: launch.seek ?? 0)

@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stepbop</title>
+<meta name="description" content="Stepbop for iPhone. Reminders for you. A song for them.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "Fraunces"; src: url("fonts/Fraunces-Semibold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Figtree"; src: url("fonts/Figtree-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Figtree"; src: url("fonts/Figtree-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Figtree"; src: url("fonts/Figtree-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+
+  :root {
+    --cream: #FBF6EE;
+    --oat: #F3EADB;
+    --line: #E4D8C6;
+    --ink: #2A2238;
+    --ink-soft: #6B6177;
+    --coral: #E2603D;
+    --coral-deep: #B8432A;
+    --sparkle: #FFC94D;
+    --night: #1D1B3A;
+    --moonlight: #F4EEDF;
+    --dusk: #B4ADD6;
+    --lock-top: #2B2856;
+    --display: "Fraunces", Georgia, serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --wrap: 1120px;
+    --gutter: 24px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 18px;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: var(--coral-deep); }
+  a:focus-visible, .badge:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+  h1 { font-size: clamp(38px, 5vw, 64px); line-height: 1.06; }
+  h1 .line { display: block; white-space: nowrap; }
+  h2 { font-size: clamp(30px, 3.4vw, 42px); line-height: 1.12; }
+  h3 { font-size: 22px; line-height: 1.25; }
+  p { margin: 0; }
+  .lede { color: var(--ink-soft); font-size: 20px; max-width: 34ch; }
+  .muted { color: var(--ink-soft); }
+
+  /* Header */
+  .site-header { padding: 28px 0 8px; }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .wordmark { height: 40px; width: auto; }
+  .header-note { font-size: 15px; color: var(--ink-soft); }
+
+  /* Hero */
+  .hero { padding: 48px 0 88px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 64px; align-items: center; }
+  .hero-copy { display: grid; gap: 24px; justify-items: start; }
+  .eyebrow { font-size: 15px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--coral-deep); }
+
+  /* App Store badge placeholder */
+  .badge {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: #000; color: #fff; text-decoration: none;
+    border-radius: 12px; padding: 10px 20px 10px 16px;
+    border: 1px solid #A6A6A6; min-height: 56px;
+  }
+  .badge svg { width: 26px; height: 26px; flex: none; }
+  .badge span { display: grid; line-height: 1.1; }
+  .badge small { font-size: 12px; font-weight: 500; letter-spacing: 0.02em; }
+  .badge strong { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .badge-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .badge-row .muted { font-size: 15px; }
+
+  /* Lock-screen mock */
+  .lock-stage { position: relative; justify-self: center; width: 100%; max-width: 420px; padding-top: 70px; }
+  .lock {
+    position: relative;
+    border-radius: 40px;
+    padding: 44px 22px 28px;
+    background: linear-gradient(180deg, var(--lock-top) 0%, var(--night) 100%);
+    color: #fff;
+    box-shadow: 0 30px 60px -28px rgba(29, 27, 58, 0.55);
+    overflow: hidden;
+  }
+  .lock::after {
+    content: ""; position: absolute; left: -20%; right: -20%; bottom: -55%; height: 80%;
+    background: radial-gradient(closest-side, rgba(180, 173, 214, 0.22), transparent);
+    pointer-events: none;
+  }
+  .lock-date { text-align: center; font-size: 17px; font-weight: 500; color: rgba(255,255,255,0.82); }
+  .lock-time { text-align: center; font-size: 84px; font-weight: 500; line-height: 1; letter-spacing: -0.02em; margin: 4px 0 40px; }
+  .note {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 22px; padding: 14px 16px;
+  }
+  .note img { width: 40px; height: 40px; border-radius: 10px; }
+  .note-meta { display: flex; justify-content: space-between; font-size: 13px; color: rgba(255,255,255,0.72); letter-spacing: 0.04em; }
+  .note-title { font-size: 17px; font-weight: 600; margin-top: 2px; }
+  .note-body { font-size: 16px; color: rgba(255,255,255,0.92); line-height: 1.4; }
+  .lock-hint { position: relative; z-index: 1; text-align: center; font-size: 14px; color: rgba(255,255,255,0.6); margin-top: 72px; }
+  .perch { position: absolute; right: 26px; top: 0; width: 92px; z-index: 2; }
+
+  /* Sections */
+  section { padding: 88px 0; }
+  .section-head { display: grid; gap: 14px; max-width: 760px; margin-bottom: 48px; }
+  .band { background: var(--oat); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  /* Steps */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: step; }
+  .step { background: var(--cream); border: 1px solid var(--line); border-radius: 24px; padding: 24px; display: grid; gap: 14px; align-content: start; }
+  .step-art { height: 180px; border-radius: 16px; background: var(--cream); display: grid; place-items: center; overflow: hidden; }
+  .step-art img { height: 180px; width: auto; }
+  .step-num { font-size: 15px; font-weight: 600; color: var(--coral-deep); letter-spacing: 0.06em; text-transform: uppercase; }
+  .step p { color: var(--ink-soft); }
+  .mini-lock { width: 100%; height: 100%; display: grid; place-items: center; background: linear-gradient(180deg, var(--lock-top), var(--night)); padding: 18px; }
+  .mini-lock .note { width: 100%; max-width: 280px; padding: 12px 14px; border-radius: 18px; grid-template-columns: 32px 1fr; gap: 10px; }
+  .mini-lock .note img { width: 32px; height: 32px; border-radius: 8px; }
+  .mini-lock .note-title { font-size: 15px; color: #fff; }
+  .mini-lock .note-body { font-size: 14px; }
+  .mini-lock .note-meta { font-size: 11px; }
+  .proof { margin-top: 40px; text-align: center; }
+  .proof p { font-family: var(--display); font-weight: 600; font-size: clamp(24px, 2.6vw, 32px); }
+
+  /* Routines */
+  .routines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+  .routine { display: grid; gap: 12px; justify-items: center; text-align: center; }
+  .routine img { width: 100%; max-width: 150px; aspect-ratio: 1; border-radius: 28px; }
+  .routine span { font-weight: 600; font-size: 17px; line-height: 1.3; }
+
+  /* Names + plan */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .panel { background: var(--cream); border: 1px solid var(--line); border-radius: 28px; padding: 36px; display: grid; gap: 16px; align-content: start; }
+  .panel p { color: var(--ink-soft); }
+  .song-chip { display: grid; gap: 4px; background: var(--oat); border-radius: 18px; padding: 16px 18px; border: 1px solid var(--line); }
+  .song-chip b { font-weight: 600; color: var(--ink); }
+  .song-chip span { color: var(--ink-soft); font-size: 16px; }
+  .plan-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .plan-list li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; color: var(--ink-soft); }
+  .plan-list li::before { content: ""; width: 12px; height: 12px; margin-top: 8px; border-radius: 50%; background: var(--coral); }
+  .plan-list li.free::before { background: var(--sparkle); }
+  .plan-list b { color: var(--ink); font-weight: 600; }
+
+  .first-routine { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: center; background: var(--oat); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+  .first-routine img { width: 64px; height: 64px; border-radius: 16px; }
+  .first-routine div { display: grid; gap: 2px; }
+  .first-routine b { font-weight: 600; }
+  .first-routine span { color: var(--ink-soft); font-size: 16px; }
+
+  /* Closing */
+  .closing { background: var(--night); color: var(--moonlight); text-align: center; }
+  .closing .wrap { display: grid; justify-items: center; gap: 22px; }
+  .closing img.hummi { width: 120px; }
+  .closing p { color: var(--dusk); }
+
+  /* Footer */
+  footer { padding: 32px 0 48px; font-size: 15px; color: var(--ink-soft); }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  footer nav { display: flex; gap: 24px; }
+  footer a { color: var(--ink-soft); }
+
+  @media (max-width: 980px) {
+    .hero .wrap { grid-template-columns: 1fr; gap: 40px; }
+    .steps { grid-template-columns: 1fr; }
+    .routines { grid-template-columns: repeat(3, 1fr); }
+    .pair { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    :root { --gutter: 20px; }
+    body { font-size: 17px; }
+    .site-header { padding-top: 20px; }
+    .wordmark { height: 32px; }
+    .header-note { display: none; }
+    .hero { padding: 24px 0 64px; }
+    .lede { font-size: 18px; }
+    section { padding: 64px 0; }
+    .section-head { margin-bottom: 32px; }
+    .step-art, .step-art img { height: 140px; }
+    .lock { border-radius: 32px; padding: 36px 16px 22px; }
+    .lock-time { font-size: 68px; margin-bottom: 28px; }
+    .lock-hint { margin-top: 48px; }
+    .perch { width: 76px; right: 20px; }
+    .lock-stage { padding-top: 58px; }
+    .routines { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .routine img { max-width: 132px; }
+    .panel { padding: 24px; border-radius: 24px; }
+    footer .wrap { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .perch { animation: hop 1.25s ease-in-out 0.6s 2 both; }
+    @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } 60% { transform: translateY(0); } }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="#" aria-label="Stepbop home"><img class="wordmark" src="assets/wordmark.svg" alt="Stepbop" width="200" height="40"></a>
+    <span class="header-note">For iPhone</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-copy">
+        <span class="eyebrow">For parents of little ones</span>
+        <h1 id="hero-title"><span class="line">Reminders for you.</span> <span class="line">A song for them.</span></h1>
+        <p class="lede">Stepbop sends you a reminder when it is time for bath, bedtime or brushing teeth. Tap it, and a short song for that step plays on your iPhone.</p>
+        <div class="badge-row">
+          <!-- App Store link added at launch -->
+          <a class="badge" href="#" aria-label="Download on the App Store">
+            <svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 18.5 13 8l5 10.5M9.6 15h6.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><small>Download on the</small><strong>App Store</strong></span>
+          </a>
+          <span class="muted">Free to start</span>
+        </div>
+      </div>
+
+      <div class="lock-stage" aria-label="A Stepbop reminder on an iPhone lock screen">
+        <img class="perch" src="assets/hummi.svg" alt="" width="92" height="99">
+        <div class="lock">
+          <div class="lock-date">Tuesday, December 15</div>
+          <div class="lock-time">6:30</div>
+          <div class="note">
+            <img src="assets/icon.svg" alt="" width="40" height="40">
+            <div>
+              <div class="note-meta"><span>STEPBOP</span><span>now</span></div>
+              <div class="note-title">Time for Theo's bath</div>
+              <div class="note-body">The bath song is ready when you are.</div>
+            </div>
+          </div>
+          <div class="lock-hint">Tap to play the song</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2 id="how-title">One reminder, one song, one step.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-art">
+            <div class="mini-lock" aria-hidden="true">
+              <div class="note">
+                <img src="assets/icon.svg" alt="" width="32" height="32">
+                <div>
+                  <div class="note-meta"><span>STEPBOP</span><span>now</span></div>
+                  <div class="note-title">Time for Theo's bath</div>
+                  <div class="note-body">The bath song is ready when you are.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <span class="step-num">Step 1</span>
+          <h3>The reminder arrives.</h3>
+          <p>Pick a routine and a time. The reminder is set on your iPhone, so it can arrive even when Stepbop is closed.</p>
+        </li>
+        <li class="step">
+          <div class="step-art"><img src="assets/hummi-hop.svg" alt="Hummi, the coral bird, mid-hop" width="164" height="180"></div>
+          <span class="step-num">Step 2</span>
+          <h3>You tap it. The song plays.</h3>
+          <p>One tap and the song for that step starts. Hummi, our coral bird, moves along to the beat.</p>
+        </li>
+        <li class="step">
+          <div class="step-art"><img src="assets/hummi-sparkle.svg" alt="Hummi landing beside a small sparkle" width="164" height="180"></div>
+          <span class="step-num">Step 3</span>
+          <h3>The song ends. The step is done.</h3>
+          <p>When the music stops, that step is finished. Today shows what comes next.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="routines-title">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Routines</span>
+        <h2 id="routines-title">A song for each part of the day.</h2>
+        <p class="muted">Start with bath. Add the others from Today, each with its own reminder time.</p>
+      </div>
+      <ul class="routines">
+        <li class="routine"><img src="assets/prop-bath.svg" alt="" width="150" height="150"><span>Bath</span></li>
+        <li class="routine"><img src="assets/prop-bedtime.svg" alt="" width="150" height="150"><span>Bedtime</span></li>
+        <li class="routine"><img src="assets/prop-wake.svg" alt="" width="150" height="150"><span>Wake-up</span></li>
+        <li class="routine"><img src="assets/prop-teeth.svg" alt="" width="150" height="150"><span>Brushing teeth</span></li>
+        <li class="routine"><img src="assets/prop-dressed.svg" alt="" width="150" height="150"><span>Getting dressed</span></li>
+        <li class="routine"><img src="assets/prop-shoes.svg" alt="" width="150" height="150"><span>Shoes on, out the door</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="names-title">
+    <div class="wrap pair">
+      <div class="panel">
+        <span class="eyebrow">About names</span>
+        <h2 id="names-title">We tell you which song you will hear.</h2>
+        <p>For bath, bedtime and brushing teeth, Stepbop has songs that sing your child's name for 200 common names. Other names and routines get a song that does not sing the name.</p>
+        <div class="song-chip"><b>Theo's song</b><span>This one sings Theo's name.</span></div>
+        <div class="song-chip"><b>A song for this step</b><span>Stepbop has name songs for 200 common names. This song doesn't sing Rory's name.</span></div>
+        <p>You see this before the song plays, as soon as you type a first name.</p>
+      </div>
+      <div class="panel">
+        <span class="eyebrow">Free to start</span>
+        <h2>Try the first routine free.</h2>
+        <ul class="plan-list">
+          <li class="free"><span><b>Free.</b> Your first routine's song and its reminder.</span></li>
+          <li><span><b>Subscription.</b> Every routine and up to four children, with Family Sharing. It starts with a 7-day free trial.</span></li>
+        </ul>
+        <div class="first-routine">
+          <img src="assets/prop-bath.svg" alt="" width="64" height="64">
+          <div><b>Bath, 6:30 PM</b><span>Your first routine, with its song and reminder</span></div>
+        </div>
+        <p>You see the price in the app before the trial starts, and you can cancel in your App Store settings.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap">
+      <img class="hummi" src="assets/hummi.svg" alt="Hummi, the Stepbop bird" width="120" height="129">
+      <h2 id="closing-title">The song ends. The step is done.</h2>
+      <p>Stepbop for iPhone.</p>
+      <!-- App Store link added at launch -->
+      <a class="badge" href="#" aria-label="Download on the App Store">
+        <svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 18.5 13 8l5 10.5M9.6 15h6.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><small>Download on the</small><strong>App Store</strong></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 ZoraNeon LLC</span>
+    <nav aria-label="Legal">
+      <!-- Privacy and Terms: Dave supplies the hosted URLs -->
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

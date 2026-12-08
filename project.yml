@@ -12,8 +12,9 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
-    # Dave alone signs. Never set a team here.
-    DEVELOPMENT_TEAM: ""
+    # Dave's team (Dec 8 instruction: keep team M8H6M4BRR5). Automatic signing; Dave alone signs and uploads.
+    # Certificates and profiles are never touched from here.
+    DEVELOPMENT_TEAM: M8H6M4BRR5
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 

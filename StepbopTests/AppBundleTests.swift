@@ -45,6 +45,16 @@ final class AppBundleTests: XCTestCase {
         XCTAssertTrue(types.contains { ($0["CFBundleURLSchemes"] as? [String])?.contains("stepbop") == true })
     }
 
+    func testPrivacyManifestShipsAndDeclaresNoTracking() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        XCTAssertEqual(plist["NSPrivacyTracking"] as? Bool, false)
+        XCTAssertEqual((plist["NSPrivacyTrackingDomains"] as? [String])?.isEmpty ?? true, true)
+        let reasons = (plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]])?.compactMap { $0["NSPrivacyAccessedAPIType"] as? String } ?? []
+        XCTAssertTrue(reasons.contains("NSPrivacyAccessedAPICategoryUserDefaults"))
+        XCTAssertTrue(reasons.contains("NSPrivacyAccessedAPICategoryFileTimestamp"))
+    }
+
     func testExampleSecretsAreNotShipped() {
         XCTAssertNil(Bundle.main.url(forResource: "Secrets.example", withExtension: "plist"))
     }

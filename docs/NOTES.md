@@ -34,5 +34,10 @@ Kept current as the build goes. Newest milestone first.
 - Views: `Stepbop/Views/` (LandingView with the lock-screen card, PlayerView with the end card, Hummi/HummiView).
 - Audio: `Stepbop/Audio/SongPlayer.swift` (`.playback` session, interruption resume, headphones-out pause, lock-screen info and remote play/pause).
 
-## Test coverage so far (51 tests)
+## Test coverage at M1 (51 tests; see docs/checkpoints/M7/TEST-REPORT.md for the current list)
 Reminder copy equals what's scheduled; Today ordering and the 15/60 window; the audio picker never picks a named take unless `catalog: true`; the 200-name fold; the forbidden-words scan over every string; release hides routines without songs; config refuses production and test keys; Hummi end card stops by 1 s. Still to come with their features: no network call before sign-in (M5), cache caps (M5), paid only with `premium` (M6).
+
+## Release candidate notes (M8, Dec 8)
+- **Start-up never waits on iOS services.** Reminder status and scheduling, the consent retry, and the Debug StoreKit check run beside start-up, because a cold-launch reminder tap waits for start-up (`open(url)` awaits `startUpTask`). Only RevenueCat's `logIn` is awaited (cached answer), so paid routines don't hit the paywall on a tap. Seen on Dec 8: a fresh simulator never answered `notificationSettings()`.
+- **Store screenshots:** `scripts/store-shots.sh <udid> <folder>` on the "Stepbop Store 6.9" and "Stepbop Store 6.5" simulators (Debug build, fake data, status bar fixed at 9:41).
+- **Signing:** `DEVELOPMENT_TEAM: M8H6M4BRR5`, automatic. Dave archives and uploads (`docs/checkpoints/M8/TESTFLIGHT-READY.md`).
