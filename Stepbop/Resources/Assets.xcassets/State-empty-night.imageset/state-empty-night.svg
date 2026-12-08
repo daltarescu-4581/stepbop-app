@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Nothing here" fill="none"><rect width="320" height="320" rx="24" fill="#1D1B3A"/><g class="hummi" transform="translate(108.50 80.00) scale(0.9280)">
+  <g class="hummi-tail">
+    <path d="M70 124 L58 126 L44 34 C 44 30, 50 28, 52 32 Z" fill="#8E3A28"/>
+    <path d="M46 29 C 34 42, 14 54, 16 90 C 22 70, 34 62, 50 54 Z" fill="#8E3A28"/>
+  </g>
+  <g class="hummi-legs" fill="none" stroke="#2A2238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 152 L88 178 M88 178 L78 182 M88 178 L94 184 M88 178 L84 186"/>
+    <path d="M122 150 L132 166 L146 164 M132 166 L140 174 M132 166 L128 176"/>
+  </g>
+  <path class="hummi-body" d="M60 120 C 56 92, 74 62, 102 52 C 108 34, 124 24, 142 26 C 166 28, 180 48, 178 72 C 177 84, 172 92, 170 100 C 176 128, 158 158, 118 160 C 84 162, 62 146, 60 120 Z" fill="#C45A3C"/>
+  <path class="hummi-belly" d="M168 70 C 174 86, 172 100, 170 112 C 164 142, 146 156, 118 156 C 102 156, 92 150, 88 142 C 114 140, 130 126, 134 104 C 137 88, 142 74, 152 68 C 158 64, 165 65, 168 70 Z" fill="#E6C8BA"/>
+  <path class="hummi-wing" d="M70 108 C 78 82, 104 74, 122 86 C 132 94, 128 118, 108 130 C 94 138, 76 140, 64 134 C 62 124, 66 114, 70 108 Z" fill="#8E3A28"/>
+  <path d="M84 110 C 94 104, 106 104, 114 108" fill="none" stroke="#C45A3C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M80 122 C 90 117, 100 117, 108 120" fill="none" stroke="#C45A3C" stroke-width="4" stroke-linecap="round"/>
+  <ellipse class="hummi-blush" cx="148" cy="86" rx="10" ry="7.5" fill="#C98B7A"/>
+  
+  <circle class="hummi-eye" cx="158" cy="64" r="7" fill="#2A2238"/>
+  <circle cx="160.5" cy="61.5" r="2.2" fill="#F4EEDF"/>
+
+  <path class="hummi-beak" d="M176 62 L196 70 L176 78 C 179 73, 179 67, 176 62 Z" fill="#E8B44A" stroke="#8E3A28" stroke-width="2" stroke-linejoin="round"/>
+</g><rect x="57.599999999999994" y="70.4" width="166.4" height="198.4" rx="16" fill="#2A2750" stroke="#B4ADD6" stroke-width="3"/><rect x="75.6" y="92.4" width="130.4" height="10" rx="5" fill="#B4ADD6" opacity="0.35"/><rect x="75.6" y="114.4" width="96.4" height="8" rx="4" fill="#B4ADD6" opacity="0.22"/></svg>

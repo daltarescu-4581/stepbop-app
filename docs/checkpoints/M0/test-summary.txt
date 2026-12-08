@@ -1,0 +1,68 @@
+Stepbop M0 test summary  ·  Mon Dec 7, 2026 10:58 PM EST
+Simulator: Stepbop-390x844 (iPhone 16e, iOS 27.2) · Xcode 27.2 · CODE_SIGNING_ALLOWED=NO
+Result: PASSED · 51 tests · 51 passed · 0 failed · 0 skipped
+
+  StepbopTests  [Passed]
+    AppBundleTests  [Passed]
+      - testAudioBackgroundModeAndDeepLinkScheme()  Passed
+      - testBathSongPlaysFromTheBundle()  Passed
+      - testBundledNameFreeSongsArePresent()  Passed
+      - testBundleIdentifierIsTheAppStoreRecord()  Passed
+      - testExampleSecretsAreNotShipped()  Passed
+      - testFontsAreBundledAndRegistered()  Passed
+      - testHummiPathsParse()  Passed
+      - testReleaseShowsOnlyRoutinesWhoseSongShips()  Passed
+      - testUndeliveredSongPlaysSilentStubInDevelopment()  Passed
+  StepbopUITests  [Passed]
+    HearItUITests  [Passed]
+      - testColdLaunchShowsTheLandingWithoutAnyForm()  Passed
+      - testTappingTheReminderPlaysTheSongWithinASecond()  Passed
+      - testWhenTheSongEndsTheStepIsDone()  Passed
+  StepbopCoreTests  [Passed]
+    AppConfigTests  [Passed]
+      - testHTTPURLsAreRefused()  Passed
+      - testOnlyAppleRevenueCatKeys()  Passed
+      - testProductionProjectsAreRefused()  Passed
+      - testStagingIsAccepted()  Passed
+    AudioPickerTests  [Passed]
+      - testAudioEndpointOnlyForCatalogOrCached()  Passed
+      - testCatalogHitPlaysNameSong()  Passed
+      - testMissingSongIsStubInDevAndUnavailableInRelease()  Passed
+      - testNeverPicksANamedTakeUnlessCatalogTrue()  Passed
+      - testSongKindIsHonest()  Passed
+    CopyRulesTests  [Passed]
+      - testEveryStringLiteralInTheCodeFollowsTheRules()  Passed
+      - testTemplatedSentencesFollowTheRules()  Passed
+      - testTheRulesCatchViolations()  Passed
+    HummiMotionTests  [Passed]
+      - testBathBobsUpOnTheBeat()  Passed
+      - testBedtimeAtNightIsHalved()  Passed
+      - testEndCardHopsOnceToFourteenPoints()  Passed
+      - testEndCardIsStillAfterOneSecond()  Passed
+      - testReducedMotionIsOnlyASmallBreathe()  Passed
+    NameCatalogTests  [Passed]
+      - testBundledListHas200Names()  Passed
+      - testExpectedSong()  Passed
+      - testFold()  Passed
+      - testHonestCopy()  Passed
+      - testLookup()  Passed
+    ReminderCopyTests  [Passed]
+      - testDeepLinkParsing()  Passed
+      - testPendingCapIsNine()  Passed
+      - testScheduledSpecUsesTheSameCopy()  Passed
+      - testTitleAndBody()  Passed
+    RoutineTests  [Passed]
+      - testLaunchSetIsSevenRoutinesBathFirst()  Passed
+      - testNameSongsOnlyForBathBedtimeHandsTeeth()  Passed
+      - testReleaseHidesRoutinesWithoutTheirSong()  Passed
+      - testSpecDefaultTimes()  Passed
+    TodayRulesTests  [Passed]
+      - testAt624PMBathIsNow()  Passed
+      - testAt9AMBathIsNext()  Passed
+      - testDisabledRoutinesAreHidden()  Passed
+      - testDoneRowAndNextMovesOn()  Passed
+      - testFormatTime()  Passed
+      - testNightLookAfter6PM()  Passed
+      - testNowWindowIs15BeforeTo60After()  Passed
+      - testOnlyOneOpenRow()  Passed
+      - testSortedByTime()  Passed

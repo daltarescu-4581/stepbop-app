@@ -1,0 +1,15 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+build/
+.build/
+.swiftpm/
+*.xcodeproj
+.secrets/
+Secrets.local.*
+*.local.xcconfig
+# Reference material (read-only clones and the handoff bundle) never goes in git
+_reference/
+# Real keys live only on this Mac
+Stepbop/Config/Secrets.plist
+Secrets.plist
