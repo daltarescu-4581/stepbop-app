@@ -83,6 +83,7 @@ jobs:
       - name: Build and test (no signing)
         run: |
           set -o pipefail
+          mkdir -p build
           xcodebuild -project Stepbop.xcodeproj -scheme Stepbop \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build/DerivedData \
