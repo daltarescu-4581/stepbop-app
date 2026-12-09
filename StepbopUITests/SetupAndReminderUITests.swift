@@ -102,7 +102,8 @@ final class SetupAndReminderUITests: XCTestCase {
             shot("permission", self)
             allow.tap()
         }
-        XCTAssertTrue(app.staticTexts["evening.scheduled"].waitForExistence(timeout: 4))
+        // A fresh simulator is slow to answer the first permission request, so wait generously.
+        XCTAssertTrue(app.staticTexts["evening.scheduled"].waitForExistence(timeout: 15))
 
         // Leave the app, the way a parent would.
         XCUIDevice.shared.press(.home)
