@@ -1,0 +1,27 @@
+# One owner today: Dave (@daltarescu-4581).
+# This file records the writer for each path. It does not require a review
+# until branch protection asks for code-owner reviews.
+#
+# Writers (Dec 9, 2026):
+#   T3                        app code in this whole repo
+#   Stepbop iOS Build Bot     release prep
+#   Stepbop Orchestrator Bot  docs/BRIEF.md and docs/DECISIONS.md
+#
+# A pull request stays with one writer. If it has to cross, say so in the body.
+# The last matching pattern wins.
+
+* @daltarescu-4581
+
+# T3: app code
+/Stepbop/ @daltarescu-4581
+/StepbopCore/ @daltarescu-4581
+/StepbopTests/ @daltarescu-4581
+/StepbopUITests/ @daltarescu-4581
+/project.yml @daltarescu-4581
+/scripts/ @daltarescu-4581
+/docs/ @daltarescu-4581
+/.github/ @daltarescu-4581
+
+# Stepbop Orchestrator Bot: project brief and decisions log
+/docs/BRIEF.md @daltarescu-4581
+/docs/DECISIONS.md @daltarescu-4581

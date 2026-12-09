@@ -51,8 +51,40 @@ final class SetupAndReminderUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["On the iPhone app, this reminder can arrive even if Stepbop is closed."].exists)
     }
 
-    /// A real local notification, tapped from outside the app, plays the song.
+    /// The reminder is scheduled with the right words and link, and tapping it plays the song. CI-safe: a stub
+    /// notification center (`-uiTestNotificationsAuthorized YES`) reports `.authorized`, records the request, and
+    /// opens the request's deep link once its interval passes. Hosted CI simulators never answer the real system
+    /// permission request, so the real thing is checked locally by `testRealNotificationArrivesAndTappingItPlaysTheSong`.
     func testTenSecondReminderArrivesAndTappingItPlaysTheSong() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-StepbopReset", "YES", "-StepbopFamily", "Theo", "-StepbopScreen", "evening",
+                                "-StepbopClock", "18:24", "-StepbopTrySeconds", "4",
+                                "-uiTestNotificationsAuthorized", "YES"]
+        app.launch()
+
+        let tryButton = app.buttons["evening.try"]
+        XCTAssertTrue(tryButton.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["evening.scheduled"].exists)
+        tryButton.tap()
+
+        let scheduled = app.staticTexts["evening.scheduled"]
+        XCTAssertTrue(scheduled.waitForExistence(timeout: 10), "the reminder was not scheduled")
+        let recorded = ((scheduled.value as? String) ?? "").split(separator: ";").map(String.init)
+        let tries = recorded.filter { $0.hasPrefix("try.") }
+        XCTAssertEqual(tries.count, 1, "exactly one try reminder is scheduled: \(recorded)")
+        XCTAssertTrue(tries.first?.hasSuffix("|Time for Theo's bath|delay=4") == true, "title and delay: \(tries)")
+
+        // The stub "delivers and taps" the reminder: the same deep link a real tap opens.
+        let playPause = app.buttons["player.playPause"]
+        XCTAssertTrue(playPause.waitForExistence(timeout: 15), "tapping the reminder did not open the player")
+        XCTAssertEqual(playPause.label, "Pause", "the song is playing")
+    }
+
+    /// Local only: a real local notification, tapped from outside the app, plays the song. Needs the real system
+    /// notification center, so it runs only when `STEPBOP_REAL_NOTIFICATIONS=1` (`scripts/test.sh` sets it).
+    func testRealNotificationArrivesAndTappingItPlaysTheSong() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["STEPBOP_REAL_NOTIFICATIONS"] == "1",
+                          "real notification delivery runs locally via scripts/test.sh")
         let app = XCUIApplication()
         app.launchArguments += ["-StepbopReset", "YES", "-StepbopFamily", "Theo", "-StepbopScreen", "evening",
                                 "-StepbopClock", "18:24", "-StepbopTrySeconds", "8"]
@@ -70,7 +102,8 @@ final class SetupAndReminderUITests: XCTestCase {
             shot("permission", self)
             allow.tap()
         }
-        XCTAssertTrue(app.staticTexts["evening.scheduled"].waitForExistence(timeout: 4))
+        // A fresh simulator is slow to answer the first permission request, so wait generously.
+        XCTAssertTrue(app.staticTexts["evening.scheduled"].waitForExistence(timeout: 15))
 
         // Leave the app, the way a parent would.
         XCUIDevice.shared.press(.home)
