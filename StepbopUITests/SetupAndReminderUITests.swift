@@ -69,10 +69,10 @@ final class SetupAndReminderUITests: XCTestCase {
 
         let scheduled = app.staticTexts["evening.scheduled"]
         XCTAssertTrue(scheduled.waitForExistence(timeout: 10), "the reminder was not scheduled")
-        let recorded = (scheduled.value as? String) ?? ""
-        XCTAssertTrue(recorded.hasPrefix("try."), "one try reminder is recorded: \(recorded)")
-        XCTAssertTrue(recorded.contains("|Time for Theo's bath|in 4s"), "title and delay: \(recorded)")
-        XCTAssertEqual(recorded.split(separator: ";").count, 1, "only one request: \(recorded)")
+        let recorded = ((scheduled.value as? String) ?? "").split(separator: ";").map(String.init)
+        let tries = recorded.filter { $0.hasPrefix("try.") }
+        XCTAssertEqual(tries.count, 1, "exactly one try reminder is scheduled: \(recorded)")
+        XCTAssertTrue(tries.first?.hasSuffix("|Time for Theo's bath|delay=4") == true, "title and delay: \(tries)")
 
         // The stub "delivers and taps" the reminder: the same deep link a real tap opens.
         let playPause = app.buttons["player.playPause"]

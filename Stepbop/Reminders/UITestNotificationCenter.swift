@@ -41,10 +41,10 @@ final class UITestNotificationCenter: NotificationCentering {
 
     func removeAllDelivered() {}
 
-    /// One line per recorded request: `identifier|title|in Ns` or `identifier|title|calendar`.
+    /// One line per recorded request: `identifier|title|delay=N` or `identifier|title|calendar`.
     var summary: String {
         requests.map { r in
-            let when = (r.trigger as? UNTimeIntervalNotificationTrigger).map { "in \(Int($0.timeInterval))s" } ?? "calendar"
+            let when = (r.trigger as? UNTimeIntervalNotificationTrigger).map { "delay=\(Int($0.timeInterval))" } ?? "calendar"
             return "\(r.identifier)|\(r.content.title)|\(when)"
         }.joined(separator: ";")
     }
