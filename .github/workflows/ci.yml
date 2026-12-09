@@ -55,20 +55,28 @@ jobs:
       - name: Pick an iPhone simulator
         id: sim
         run: |
-          UDID=$(xcrun simctl list devices available --json | python3 -c '
-          import json, sys
+          # Prefer a standard single-screen iPhone. Skip foldables ("iPhone Duo"):
+          # Suspected cause of the failed notification UI test on the first CI run (not proven).
+          PICK=$(xcrun simctl list devices available --json | python3 -c '
+          import json, re, sys
           data = json.load(sys.stdin)["devices"]
+          candidates = []
           for runtime in sorted(data, reverse=True):
               if "iOS" not in runtime:
                   continue
               for d in data[runtime]:
-                  if d.get("isAvailable") and d["name"].startswith("iPhone"):
-                      print(d["udid"])
-                      sys.exit(0)
-          sys.exit("no available iPhone simulator")
+                  if d.get("isAvailable") and re.match(r"^iPhone \d", d["name"]):
+                      candidates.append(d)
+              if candidates:
+                  break
+          if not candidates:
+              sys.exit("no available standard iPhone simulator")
+          d = candidates[0]
+          print(d["udid"] + "\t" + d["name"])
           ')
+          UDID=$(printf '%s' "$PICK" | cut -f1)
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-          echo "Using simulator $UDID"
+          echo "Using simulator: $PICK"
 
       - name: Build and test (no signing)
         run: |
