@@ -55,8 +55,7 @@ jobs:
       - name: Pick an iPhone simulator
         id: sim
         run: |
-          # Prefer a standard single-screen iPhone. Skip foldables ("iPhone Duo"):
-          # Suspected cause of the failed notification UI test on the first CI run (not proven).
+          # Prefer a standard single-screen iPhone over foldables ("iPhone Duo").
           PICK=$(xcrun simctl list devices available --json | python3 -c '
           import json, re, sys
           data = json.load(sys.stdin)["devices"]
@@ -77,6 +76,16 @@ jobs:
           UDID=$(printf '%s' "$PICK" | cut -f1)
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "Using simulator: $PICK"
+
+      - name: Boot simulator and allow notifications
+        run: |
+          # The notification UI test waits for "evening.scheduled", which only shows when
+          # notification permission is granted. Pre-grant it so no system prompt is needed.
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+          xcrun simctl privacy "${{ steps.sim.outputs.udid }}" grant notifications ai.zoraneon.humtime \
+            && echo "notifications granted" \
+            || echo "simctl privacy grant notifications is not supported here; continuing"
 
       - name: Build and test (no signing)
         run: |
