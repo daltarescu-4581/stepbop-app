@@ -618,7 +618,7 @@ enum BuildInfo {
 /// `-StepbopScreen landing|player|consent|setup|evening|today`, `-StepbopSeek 84`, `-StepbopClock 18:24`,
 /// `-StepbopReduceMotion YES`, `-StepbopReset YES`, `-StepbopFamily Theo`, `-StepbopRoutines bath,bedtime`,
 /// `-StepbopDone bath`, `-StepbopSheet save|paywall|addRoutine|settings|gate|deleteAccount`, `-StepbopFakeBackend YES`,
-/// `-StepbopSignedIn YES`, `-StepbopPaid YES`, `-StepbopStart bath`, `-StepbopHandsCandidate YES`, `-StepbopTrySeconds 5`.
+/// `-uiTestNotificationsAuthorized YES` (stub notification center, see UITestNotificationCenter), `-StepbopSignedIn YES`, `-StepbopPaid YES`, `-StepbopStart bath`, `-StepbopHandsCandidate YES`, `-StepbopTrySeconds 5`.
 struct LaunchOptions {
     var screen: AppModel.Screen?
     var seek: TimeInterval?
@@ -637,6 +637,7 @@ struct LaunchOptions {
     var startRoutine: RoutineKey?
     var handsCandidate = false
     var trySeconds: TimeInterval?
+    var uiTestNotificationsAuthorized = false
     var setupName: String?
     var saveStep: String?
 
@@ -677,6 +678,7 @@ struct LaunchOptions {
         o.startRoutine = d.string(forKey: "StepbopStart").flatMap(RoutineKey.init(rawValue:))
         o.handsCandidate = d.bool(forKey: "StepbopHandsCandidate")
         if d.object(forKey: "StepbopTrySeconds") != nil { o.trySeconds = d.double(forKey: "StepbopTrySeconds") }
+        o.uiTestNotificationsAuthorized = d.bool(forKey: "uiTestNotificationsAuthorized")
         o.setupName = d.string(forKey: "StepbopSetupName")
         o.saveStep = d.string(forKey: "StepbopSaveStep")
         return o

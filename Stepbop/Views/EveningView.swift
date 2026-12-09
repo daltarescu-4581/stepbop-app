@@ -65,6 +65,9 @@ struct EveningView: View {
         case .scheduled:
             BodyText(Copy.Evening.scheduled, soft: false, size: 15)
                 .accessibilityIdentifier("evening.scheduled")
+                #if DEBUG
+                .accessibilityValue(model.reminders.uiTestSummary)
+                #endif
         case .denied:
             VStack(alignment: .leading, spacing: 8) {
                 BodyText(Copy.Evening.notificationsOff, soft: false, size: 15)

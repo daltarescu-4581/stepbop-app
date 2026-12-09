@@ -2,6 +2,49 @@ import UIKit
 import UserNotifications
 import StepbopCore
 
+/// The slice of `UNUserNotificationCenter` the scheduler uses. Production always uses `SystemNotificationCenter`;
+/// Debug builds launched with `-uiTestNotificationsAuthorized YES` swap in `UITestNotificationCenter`
+/// (hosted CI simulators never answer the real notification-permission request).
+@MainActor
+protocol NotificationCentering {
+    func authorizationStatus() async -> UNAuthorizationStatus
+    func requestAuthorization(options: UNAuthorizationOptions) async throws -> Bool
+    func pendingIdentifiers() async -> [String]
+    func add(_ request: UNNotificationRequest) async throws
+    func removePending(withIdentifiers identifiers: [String])
+    func removeAllPending()
+    func removeAllDelivered()
+}
+
+/// The real thing: every call goes straight to `UNUserNotificationCenter.current()`.
+@MainActor
+struct SystemNotificationCenter: NotificationCentering {
+    private let center = UNUserNotificationCenter.current()
+
+    func authorizationStatus() async -> UNAuthorizationStatus {
+        await center.notificationSettings().authorizationStatus
+    }
+
+    func requestAuthorization(options: UNAuthorizationOptions) async throws -> Bool {
+        try await center.requestAuthorization(options: options)
+    }
+
+    func pendingIdentifiers() async -> [String] {
+        await center.pendingNotificationRequests().map(\.identifier)
+    }
+
+    func add(_ request: UNNotificationRequest) async throws {
+        try await center.add(request)
+    }
+
+    func removePending(withIdentifiers identifiers: [String]) {
+        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+    }
+
+    func removeAllPending() { center.removeAllPendingNotificationRequests() }
+    func removeAllDelivered() { center.removeAllDeliveredNotifications() }
+}
+
 /// Local notifications only, no push. Weekly repeating; every day when no weekdays are set. At most 9 pending.
 @MainActor
 final class ReminderScheduler: ObservableObject {
@@ -9,11 +52,24 @@ final class ReminderScheduler: ObservableObject {
     static let tryPrefix = "try."
 
     @Published private(set) var status: UNAuthorizationStatus = .notDetermined
-    private let center = UNUserNotificationCenter.current()
+    private let center: NotificationCentering
+
+    init() {
+        var chosen: NotificationCentering = SystemNotificationCenter()
+        #if DEBUG
+        if LaunchOptions.current.uiTestNotificationsAuthorized { chosen = UITestNotificationCenter() }
+        #endif
+        center = chosen
+    }
 
     func refreshStatus() async {
-        status = await center.notificationSettings().authorizationStatus
+        status = await center.authorizationStatus()
     }
+
+    #if DEBUG
+    /// What the UI-test notification center recorded (empty when the real center is in use).
+    var uiTestSummary: String { (center as? UITestNotificationCenter)?.summary ?? "" }
+    #endif
 
     /// Asked only at the first "Try a reminder in 10 seconds" or Save (brief §6).
     @discardableResult
@@ -53,8 +109,8 @@ final class ReminderScheduler: ObservableObject {
 
     private func apply(_ specs: [ReminderSpec]) async {
         await refreshStatus()
-        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.reminderPrefix) }
-        center.removePendingNotificationRequests(withIdentifiers: pending)
+        let pending = await center.pendingIdentifiers().filter { $0.hasPrefix(Self.reminderPrefix) }
+        center.removePending(withIdentifiers: pending)
         guard isAllowed else { return }
         var requests: [UNNotificationRequest] = []
         for spec in specs {
@@ -84,7 +140,7 @@ final class ReminderScheduler: ObservableObject {
     func scheduleTry(_ spec: ReminderSpec, seconds: TimeInterval = 10) async -> Bool {
         guard await requestPermissionIfNeeded() else { return false }
         let id = Self.tryPrefix + spec.routineId
-        center.removePendingNotificationRequests(withIdentifiers: [id])
+        center.removePending(withIdentifiers: [id])
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
         do {
             try await center.add(UNNotificationRequest(identifier: id, content: Self.content(for: spec), trigger: trigger))
@@ -95,12 +151,12 @@ final class ReminderScheduler: ObservableObject {
     }
 
     func pendingReminderIdentifiers() async -> [String] {
-        await center.pendingNotificationRequests().map(\.identifier)
+        await center.pendingIdentifiers()
     }
 
     func cancelAll() {
-        center.removeAllPendingNotificationRequests()
-        center.removeAllDeliveredNotifications()
+        center.removeAllPending()
+        center.removeAllDelivered()
     }
 
     func openSystemSettings() {
@@ -117,15 +173,19 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
+    /// The link a reminder opens: its `deepLink`, or one built from its `routineId`.
+    static func deepLink(from info: [AnyHashable: Any]) -> URL? {
+        (info["deepLink"] as? String).flatMap(URL.init(string:))
+            ?? (info["routineId"] as? String).map { ReminderPlan.deepLink(routineId: $0) }
+    }
+
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
-        let link = (info["deepLink"] as? String).flatMap(URL.init(string:))
-            ?? (info["routineId"] as? String).map { ReminderPlan.deepLink(routineId: $0) }
-        guard let link else { return }
+        guard let link = Self.deepLink(from: info) else { return }
         await MainActor.run { AppModel.shared.open(link) }
     }
 }

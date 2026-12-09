@@ -77,9 +77,6 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "Using simulator: $PICK"
 
-      # Skipped in CI only: SetupAndReminderUITests/testTenSecondReminderArrivesAndTappingItPlaysTheSong
-      # fails on the GitHub-hosted simulator (line 73, "evening.scheduled" never appears) but passes on
-      # Dave's Mac. scripts/test.sh still runs it locally. T3 to investigate.
       - name: Build and test (no signing)
         run: |
           set -o pipefail
@@ -89,7 +86,6 @@ jobs:
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
-            -skip-testing:StepbopUITests/SetupAndReminderUITests/testTenSecondReminderArrivesAndTappingItPlaysTheSong \
             test \
             | tee build/xcodebuild.log \
             | grep -E "error:|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)"
