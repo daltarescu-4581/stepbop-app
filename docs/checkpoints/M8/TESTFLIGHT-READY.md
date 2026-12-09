@@ -33,7 +33,7 @@ Make `Stepbop/Config/Secrets.plist` (copy `Secrets.example.plist`; it's gitignor
 
 Then:
 1. **App Store Connect → the app record for `ai.zoraneon.humtime`:** create the subscription group and the two auto-renewing products **`stepbop_family_monthly`** (Stepbop Monthly) and **`stepbop_family_annual`** (Stepbop Annual). Each has a 1-week free intro offer and Family Sharing on, matching `Stepbop/Config/Stepbop.storekit`. Prices are your call. The app shows whatever StoreKit returns.
-   - Note: `_reference/handoff/monetization/DAVE-STEPS.md` (Nov 27) still says `com.stepbop.app`. Your Dec 8 instruction keeps `ai.zoraneon.humtime`, so the products go on that record.
+   - Note: the older monetization handoff on the box, `ios/monetization/DAVE-STEPS.md` (Nov 27), still names the old bundle ID. The bundle ID is locked to `ai.zoraneon.humtime` (Dec 8 instruction, confirmed in the Dec 9 brief), so ignore that line and put the products on the `ai.zoraneon.humtime` record.
 2. **RevenueCat:** an iOS app for `ai.zoraneon.humtime`, both products attached to entitlement **`premium`**, and an offering with the annual and monthly packages. The app reads only `entitlements.active["premium"]`.
 3. Archive and upload as in **A**.
 
